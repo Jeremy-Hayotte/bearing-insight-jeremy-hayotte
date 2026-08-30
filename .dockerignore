@@ -1,0 +1,9 @@
+.git
+.env
+__pycache__
+.pytest_cache
+.venv
+venv
+*.py[cod]
+*.pdf
+README_DEPLOIEMENT_LOCAL.md

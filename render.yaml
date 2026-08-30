@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bearing-insight-v3
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_SECRET_KEY
+        sync: false
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: APP_HOST
+        value: 0.0.0.0
+      - key: APP_PORT
+        value: "10000"
+      - key: MPLCONFIGDIR
+        value: /tmp/matplotlib
+      - key: RATELIMIT_STORAGE_URI
+        value: memory://

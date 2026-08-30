@@ -1,0 +1,157 @@
+{
+  "model_version": "3.0.0",
+  "protocol_version": "v3",
+  "official_model": true,
+  "model_file": "predictive_maintenance_pipeline_v3.joblib",
+  "model_sha256": "b12d513a5c1c17cb0843891a1d57ef5fbd30d33a295e1d53242e5cbd9510acaa",
+  "model_name": "random_forest_balanced_tuned",
+  "selection_policy": {
+    "policy": "prefer Random Forest when its grouped-CV F1 macro is within 0.01 of the best model",
+    "xgboost_cv_f1_macro_v2": 0.8529166011196674,
+    "random_forest_cv_f1_macro_v2": 0.8444615165644547,
+    "absolute_gap": 0.00845508455521271,
+    "maximum_accepted_gap": 0.01,
+    "operational_reasons": [
+      "native scikit-learn integration",
+      "simpler maintenance and deployment",
+      "direct feature importance",
+      "easier explanation to non-specialists"
+    ],
+    "decision": "random_forest_balanced"
+  },
+  "feature_columns": [
+    "mean",
+    "std",
+    "rms",
+    "energy",
+    "max",
+    "min",
+    "peak_to_peak",
+    "skewness",
+    "kurtosis",
+    "spectral_energy",
+    "dominant_frequency",
+    "dominant_amplitude",
+    "band_energy_0_600hz",
+    "band_energy_600_1200hz",
+    "band_energy_1200_2400hz",
+    "band_energy_2400_3600hz",
+    "band_energy_3600_6000hz",
+    "peak_1_amplitude",
+    "peak_1_frequency",
+    "peak_2_amplitude",
+    "peak_2_frequency",
+    "peak_3_amplitude",
+    "peak_3_frequency",
+    "peak_4_amplitude",
+    "peak_4_frequency",
+    "peak_5_amplitude",
+    "peak_5_frequency"
+  ],
+  "class_labels": [
+    "normal",
+    "inner_race",
+    "outer_race",
+    "ball"
+  ],
+  "class_to_int": {
+    "normal": 0,
+    "inner_race": 1,
+    "outer_race": 2,
+    "ball": 3
+  },
+  "window_size": 2048,
+  "step_size": 1024,
+  "overlap_ratio": 0.5,
+  "default_sample_rate_hz": 12000.0,
+  "best_params": {
+    "model__max_depth": 20,
+    "model__max_features": "log2",
+    "model__min_samples_leaf": 3,
+    "model__min_samples_split": 9,
+    "model__n_estimators": 414
+  },
+  "metrics": {
+    "accuracy": 0.822562358276644,
+    "precision_macro": 0.8677759919389104,
+    "recall_macro": 0.8790979637296917,
+    "f1_macro": 0.8570874782910105,
+    "f1_weighted": 0.8220654139117639,
+    "classification_report": {
+      "normal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 237.0
+      },
+      "inner_race": {
+        "precision": 0.6266866566716641,
+        "recall": 0.8931623931623932,
+        "f1-score": 0.7365638766519824,
+        "support": 468.0
+      },
+      "outer_race": {
+        "precision": 0.9802197802197802,
+        "recall": 0.6317280453257791,
+        "f1-score": 0.768303186907838,
+        "support": 706.0
+      },
+      "ball": {
+        "precision": 0.8641975308641975,
+        "recall": 0.9915014164305949,
+        "f1-score": 0.9234828496042217,
+        "support": 353.0
+      },
+      "accuracy": 0.822562358276644,
+      "macro avg": {
+        "precision": 0.8677759919389104,
+        "recall": 0.8790979637296917,
+        "f1-score": 0.8570874782910105,
+        "support": 1764.0
+      },
+      "weighted avg": {
+        "precision": 0.8658652202678941,
+        "recall": 0.822562358276644,
+        "f1-score": 0.8220654139117639,
+        "support": 1764.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        237,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        418,
+        8,
+        42
+      ],
+      [
+        0,
+        247,
+        446,
+        13
+      ],
+      [
+        0,
+        2,
+        1,
+        350
+      ]
+    ]
+  },
+  "train_sha256": "bfd95ad9784f4f752ae2ef6f2c09acb32fe5982bd6d30a626ab0575d5eb907d9",
+  "test_sha256": "cda0c52eb0800d4c665c5482f236faeb47756b93de4e5e2457e7898d7c4f2203",
+  "python_version": "3.13.0",
+  "dependencies": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.8.0",
+    "xgboost": "3.2.0",
+    "joblib": "1.5.3"
+  }
+}

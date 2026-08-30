@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="POC de diagnostic vibratoire de roulements par apprentissage supervisé.">
+  <title>{% block title %}Bearing Insight{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Bearing Insight — accueil">
+        <span class="brand-mark" aria-hidden="true">BI</span>
+        <span><strong>Bearing Insight</strong><small>Diagnostic vibratoire</small></span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Analyser</a>
+        <a href="{{ url_for('about') }}" {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>À propos du modèle</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <div>
+      <strong>Bearing Insight</strong>
+      <p>POC académique d’aide au diagnostic. Les résultats doivent être confirmés par un expert.</p>
+    </div>
+    <span>Random Forest V3 · Traitement local · Aucun signal conservé</span>
+  </footer>
+</body>
+</html>

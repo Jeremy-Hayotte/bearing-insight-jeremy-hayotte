@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}À propos du modèle · Bearing Insight{% endblock %}
+{% block content %}
+<section class="hero hero-compact" aria-labelledby="about-title">
+  <div class="eyebrow">Transparence du modèle</div>
+  <h1 id="about-title">Comprendre ce qui produit le résultat.</h1>
+  <p>L’application restitue les prédictions du Random Forest V3. Cette page décrit son périmètre, ses performances et ses limites.</p>
+</section>
+
+<section class="summary-grid model-summary" aria-label="Informations principales du modèle">
+  <div><span>Version</span><strong>{{ model_version }}</strong></div>
+  <div><span>Algorithme</span><strong>Random Forest</strong></div>
+  <div><span>Variables</span><strong>{{ feature_count }} features</strong></div>
+  <div><span>Fenêtre</span><strong>{{ window_size }} points</strong></div>
+  <div><span>Recouvrement</span><strong>{{ overlap_percent }} %</strong></div>
+  <div><span>Domaine</span><strong>CWRU DE · 12 kHz</strong></div>
+</section>
+
+<div class="about-grid">
+  <section class="card" aria-labelledby="classes-title">
+    <span class="section-index">Sorties du modèle</span>
+    <h2 id="classes-title">Quatre classes analysées</h2>
+    <ul class="class-list">
+      {% for technical_label, display_label in class_labels.items() %}
+      <li><span aria-hidden="true">●</span><div><strong>{{ display_label }}</strong><code>{{ technical_label }}</code></div></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="performance-title">
+    <span class="section-index">Évaluation officielle V3</span>
+    <h2 id="performance-title">Performances sur le test verrouillé</h2>
+    {% if metrics %}
+    <div class="performance-grid">
+      <div><span>Accuracy</span><strong>{{ "%.1f"|format(metrics.get('accuracy', 0) * 100) }} %</strong></div>
+      <div><span>F1 macro</span><strong>{{ "%.1f"|format(metrics.get('f1_macro', 0) * 100) }} %</strong></div>
+      <div><span>Recall macro</span><strong>{{ "%.1f"|format(metrics.get('recall_macro', 0) * 100) }} %</strong></div>
+      <div><span>F1 pondéré</span><strong>{{ "%.1f"|format(metrics.get('f1_weighted', 0) * 100) }} %</strong></div>
+    </div>
+    {% else %}<p>Les métriques ne sont pas disponibles dans les métadonnées chargées.</p>{% endif %}
+    <p class="section-intro">Les acquisitions ont été séparées par groupe afin qu’un même enregistrement ne soit jamais partagé entre entraînement et test.</p>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="pipeline-title">
+  <span class="section-index">Chaîne de traitement</span>
+  <h2 id="pipeline-title">Du fichier au résultat</h2>
+  <ol class="pipeline-list">
+    <li><span>01</span><div><strong>Validation</strong><p>Contrôle du format, du canal, de la taille et des valeurs numériques.</p></div></li>
+    <li><span>02</span><div><strong>Fenêtrage</strong><p>Découpage en segments de {{ window_size }} points avec {{ overlap_percent }} % de recouvrement.</p></div></li>
+    <li><span>03</span><div><strong>Extraction</strong><p>Calcul de {{ feature_count }} caractéristiques temporelles et fréquentielles.</p></div></li>
+    <li><span>04</span><div><strong>Classification</strong><p>Score par fenêtre puis moyenne des scores pour déterminer la classe globale.</p></div></li>
+  </ol>
+</section>
+
+<section class="card limitations" aria-labelledby="limits-title">
+  <span class="section-index">Limites d’utilisation</span>
+  <h2 id="limits-title">Un POC, pas un dispositif industriel</h2>
+  <ul>
+    <li>Les scores Random Forest ne sont pas des probabilités calibrées.</li>
+    <li>Le domaine de référence est CWRU, canal Drive End et fréquence 12 kHz.</li>
+    <li>Une mesure provenant d’une autre machine peut être hors distribution.</li>
+    <li>Le détecteur binaire V4 est une étude méthodologique non intégrée à Flask.</li>
+    <li>Toute décision de maintenance doit être confirmée par une expertise métier.</li>
+  </ul>
+</section>
+{% endblock %}

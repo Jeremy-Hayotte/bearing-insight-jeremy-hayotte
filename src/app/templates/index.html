@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Analyser un signal · Bearing Insight{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="eyebrow">Maintenance prédictive · POC</div>
+  <h1 id="hero-title">Transformez un signal vibratoire en diagnostic lisible.</h1>
+  <p>Importez une acquisition CSV ou MAT. Le modèle analyse chaque fenêtre du signal et recherche une signature compatible avec quatre états de roulement.</p>
+</section>
+
+<ol class="steps" aria-label="Étapes de l’analyse">
+  <li><span>1</span><div><strong>Importer</strong><small>Signal CSV ou MAT</small></div></li>
+  <li><span>2</span><div><strong>Analyser</strong><small>27 indicateurs vibratoires</small></div></li>
+  <li><span>3</span><div><strong>Interpréter</strong><small>Scores et fenêtres</small></div></li>
+</ol>
+
+<div class="layout layout-form">
+  <section class="card upload-card" aria-labelledby="form-title">
+    <div class="section-heading">
+      <div>
+        <span class="section-index">Nouvelle analyse</span>
+        <h2 id="form-title">Importer une acquisition</h2>
+      </div>
+      <span class="privacy-chip">Non conservée</span>
+    </div>
+    <form method="post" action="{{ url_for('predict_page') }}" enctype="multipart/form-data" data-analysis-form>
+      {{ form.hidden_tag() }}
+      <div class="field">
+        <label class="drop-zone" for="{{ form.signal_file.id }}" data-drop-zone>
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong>Déposez votre fichier ici</strong>
+          <span>ou cliquez pour sélectionner un fichier</span>
+          <span class="file-types">CSV · MAT · 25 Mio maximum</span>
+          {{ form.signal_file(accept=".csv,.mat", aria_describedby="file-help file-summary file-errors", data_file_input="") }}
+        </label>
+        <p id="file-summary" class="file-summary" data-file-summary aria-live="polite">Aucun fichier sélectionné</p>
+        <small id="file-help">Le CSV doit contenir <code>amplitude</code>. Le MAT doit contenir exactement un canal <code>*_DE_time</code>.</small>
+        {% if form.signal_file.errors %}<ul id="file-errors" class="errors" role="alert">{% for error in form.signal_file.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      <div class="field field-compact">
+        {{ form.sample_rate_hz.label }}
+        <div class="input-suffix">
+          {{ form.sample_rate_hz(min="1", max="1000000", step="any", inputmode="decimal", aria_describedby="rate-help") }}
+          <span>Hz</span>
+        </div>
+        <small id="rate-help">12 000 Hz correspond au domaine de référence CWRU. Modifiez cette valeur uniquement si la fréquence est connue.</small>
+        {% if form.sample_rate_hz.errors %}<ul class="errors" role="alert">{% for error in form.sample_rate_hz.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {{ form.submit(class_="button button-primary button-wide", data_submit_button="") }}
+      <div class="loading-state" data-loading-state hidden role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        Analyse du signal en cours…
+      </div>
+    </form>
+  </section>
+
+  <aside class="card info-card" aria-labelledby="before-title">
+    <span class="section-index">Avant de commencer</span>
+    <h2 id="before-title">Ce que fait l’application</h2>
+    <ul class="check-list">
+      <li>Découpe le signal en fenêtres de 2 048 points.</li>
+      <li>Calcule 27 caractéristiques temporelles et fréquentielles.</li>
+      <li>Classe chaque fenêtre avec le Random Forest V3.</li>
+      <li>Agrège les scores pour produire un résultat global.</li>
+    </ul>
+    <div class="notice notice-neutral">
+      <strong>Confidentialité</strong>
+      <p>Le fichier est traité en mémoire et n’est jamais enregistré sur le serveur.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

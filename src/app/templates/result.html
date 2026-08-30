@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Résultat · Bearing Insight{% endblock %}
+{% block content %}
+<div class="result-page">
+  <div class="result-topline">
+    <div>
+      <span class="eyebrow">Analyse terminée</span>
+      <h1>Résultat du diagnostic vibratoire</h1>
+    </div>
+    <div class="result-actions no-print">
+      <a class="button button-secondary" href="{{ url_for('index') }}">Nouvelle analyse</a>
+      <button class="button button-primary" type="button" data-print-button>Imprimer / enregistrer en PDF</button>
+    </div>
+  </div>
+
+  <section class="diagnosis-card diagnosis-{{ result.predicted_label }}" aria-labelledby="result-title">
+    <div>
+      <span class="status-badge"><span aria-hidden="true">●</span> Classe principale</span>
+      <h2 id="result-title">{{ result.predicted_display_label }}</h2>
+      <p>{{ class_descriptions[result.predicted_label] }}</p>
+    </div>
+    <div class="main-score">
+      <span>Score moyen du modèle</span>
+      <strong>{{ "%.1f"|format(result.score * 100) }}<small>%</small></strong>
+      <small>Score non calibré</small>
+    </div>
+  </section>
+
+  <div class="notice notice-warning" role="note">
+    <strong>Interprétation prudente</strong>
+    <p>Ce résultat est une aide expérimentale fondée sur le domaine CWRU. Il ne constitue pas un diagnostic industriel certain.</p>
+  </div>
+
+  <section class="summary-grid" aria-label="Résumé de l’acquisition">
+    <div><span>Fichier</span><strong title="{{ result.source_name }}">{{ result.source_name }}</strong></div>
+    <div><span>Format</span><strong>{{ result.source_format|upper }}</strong></div>
+    <div><span>Points</span><strong>{{ result.sample_count }}</strong></div>
+    <div><span>Durée</span><strong>{{ "%.2f"|format(result.signal_duration_seconds) }} s</strong></div>
+    <div><span>Fenêtres</span><strong>{{ result.window_count }}</strong></div>
+    <div><span>Fréquence</span><strong>{{ "%.0f"|format(result.sample_rate_hz) }} Hz</strong></div>
+  </section>
+
+  <div class="result-grid">
+    <section class="card" aria-labelledby="scores-title">
+      <div class="section-heading">
+        <div><span class="section-index">Vue globale</span><h2 id="scores-title">Scores par classe</h2></div>
+        <span class="metric-chip">Non calibrés</span>
+      </div>
+      <p class="section-intro">L’écart entre les deux meilleurs scores est de <strong>{{ "%.1f"|format(result.score_margin * 100) }} points</strong>. Cette marge est descriptive et ne mesure pas une certitude.</p>
+      <div class="score-list">
+        {% for label, score in result.class_scores.items() %}
+        <div class="score-row">
+          <div><span>{{ result.class_display_labels[label] }}</span><strong>{{ "%.1f"|format(score * 100) }} %</strong></div>
+          <progress max="1" value="{{ score }}" aria-label="Score {{ result.class_display_labels[label] }} : {{ '%.1f'|format(score * 100) }} %">{{ "%.1f"|format(score * 100) }} %</progress>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="windows-title">
+      <div class="section-heading">
+        <div><span class="section-index">Cohérence temporelle</span><h2 id="windows-title">Prédictions par fenêtre</h2></div>
+        <span class="metric-chip">{{ result.window_count }} fenêtres</span>
+      </div>
+      <p class="section-intro">Les fenêtres se chevauchent à 50 % et ne sont pas des acquisitions indépendantes.</p>
+      <div class="distribution-list">
+        {% for label, count in result.window_distribution.items() %}
+        {% set percentage = result.window_distribution_percentages[label] %}
+        <div class="distribution-row">
+          <div><span>{{ result.class_display_labels[label] }}</span><strong>{{ count }} · {{ "%.1f"|format(percentage * 100) }} %</strong></div>
+          <progress class="distribution-track" max="1" value="{{ percentage }}" aria-label="{{ result.class_display_labels[label] }} : {{ count }} fenêtres, {{ '%.1f'|format(percentage * 100) }} %">{{ "%.1f"|format(percentage * 100) }} %</progress>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="indicators-title">
+    <div class="section-heading">
+      <div><span class="section-index">Caractéristiques du signal</span><h2 id="indicators-title">Indicateurs vibratoires moyens</h2></div>
+      <span class="metric-chip">Sur les fenêtres analysées</span>
+    </div>
+    <div class="indicator-grid">
+      <div><span>RMS</span><strong>{% if result.signal_indicators.rms is not none %}{{ "%.3f"|format(result.signal_indicators.rms) }}{% else %}—{% endif %}</strong><small>Niveau efficace</small></div>
+      <div><span>Écart-type</span><strong>{% if result.signal_indicators.std is not none %}{{ "%.3f"|format(result.signal_indicators.std) }}{% else %}—{% endif %}</strong><small>Dispersion</small></div>
+      <div><span>Crête-à-crête</span><strong>{% if result.signal_indicators.peak_to_peak is not none %}{{ "%.3f"|format(result.signal_indicators.peak_to_peak) }}{% else %}—{% endif %}</strong><small>Étendue moyenne</small></div>
+      <div><span>Kurtosis</span><strong>{% if result.signal_indicators.kurtosis is not none %}{{ "%.3f"|format(result.signal_indicators.kurtosis) }}{% else %}—{% endif %}</strong><small>Impulsivité</small></div>
+      <div><span>Fréquence dominante</span><strong>{% if result.signal_indicators.dominant_frequency_hz is not none %}{{ "%.1f"|format(result.signal_indicators.dominant_frequency_hz) }} Hz{% else %}—{% endif %}</strong><small>Composante principale</small></div>
+    </div>
+  </section>
+
+  <section class="card signal-card" aria-labelledby="signal-title">
+    <div class="section-heading">
+      <div><span class="section-index">Aperçu temporel</span><h2 id="signal-title">Signal importé</h2></div>
+      <span class="metric-chip">Maximum 2 500 points affichés</span>
+    </div>
+    <figure>
+      <img class="signal" src="data:image/png;base64,{{ preview }}" alt="Courbe d’amplitude sous-échantillonnée du signal importé">
+      <figcaption>L’aperçu est sous-échantillonné pour l’affichage ; l’analyse utilise toutes les fenêtres complètes.</figcaption>
+    </figure>
+  </section>
+
+  {% if result.warnings %}
+  <section class="card warning-card" aria-labelledby="warning-title">
+    <h2 id="warning-title">Avertissements de traitement</h2>
+    <ul>{% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
