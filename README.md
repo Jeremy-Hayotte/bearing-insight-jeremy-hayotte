@@ -66,7 +66,7 @@ http://127.0.0.1:10000
 Render fournit une URL HTTPS publique de type :
 
 ```text
-https://bearing-insight-v3.onrender.com
+https://bearing-insight-jeremy-hayotte.onrender.com
 ```
 
 ## Routes

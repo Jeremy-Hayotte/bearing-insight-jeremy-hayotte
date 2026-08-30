@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: bearing-insight-v3
+    name: bearing-insight-jeremy-hayotte
     runtime: docker
     plan: free
     region: frankfurt
